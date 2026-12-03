@@ -1,6 +1,7 @@
 package tests
 
 import (
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -68,6 +69,8 @@ func TestAPIExportMixedDay(t *testing.T) {
 		departure: dep, arrival: dep.Add(2 * time.Hour), driver: strp("12345"), vehicle: strp("40512")})
 	seed(seedTrip{externalID: "C-CANCELLED", garage: "GAR01", origin: "BSB", destination: "GYN", status: "cancelled",
 		departure: dep.Add(2 * time.Hour), arrival: dep.Add(4 * time.Hour)})
+	seed(seedTrip{externalID: "D-CANCELLED", garage: "GAR01", origin: "BSB", destination: "GYN", status: "cancelled",
+		departure: dep.Add(3 * time.Hour), arrival: dep.Add(5 * time.Hour)})
 
 	status, body, header := getExport(t, srv, "GAR01", "date=2026-03-10")
 	if status != http.StatusOK {
@@ -86,7 +89,8 @@ func TestAPIExportMixedDay(t *testing.T) {
 		pad("2000001A-ALLOCATED L100  BSBGYN2026031010002026031012000001234540512 A"),
 		pad("2000002B-PENDING   L100  BSBGYN20260310110020260310130000000000      P"),
 		pad("2000003C-CANCELLED L100  BSBGYN20260310120020260310140000000000      C"),
-		pad("9000003000001000001"),
+		pad("2000004D-CANCELLED L100  BSBGYN20260310130020260310150000000000      C"),
+		pad("9000004000002000001"),
 	}
 	lines := exportLines(t, body)
 	if len(lines) != len(want) {
@@ -167,13 +171,34 @@ func TestAPIExportEmptyDay(t *testing.T) {
 	}
 }
 
+// assertErrorBody checks the JSON error envelope: content type and error code.
+func assertErrorBody(t *testing.T, body string, header http.Header, wantCode string) {
+	t.Helper()
+	if got := header.Get("Content-Type"); !strings.HasPrefix(got, "application/json") {
+		t.Fatalf("Content-Type = %q, want application/json", got)
+	}
+	var env struct {
+		Error struct {
+			Code string `json:"code"`
+		} `json:"error"`
+	}
+	if err := json.Unmarshal([]byte(body), &env); err != nil {
+		t.Fatalf("decode error body %q: %v", body, err)
+	}
+	if env.Error.Code != wantCode {
+		t.Fatalf("error code = %q, want %q: %s", env.Error.Code, wantCode, body)
+	}
+}
+
 // EXPORTV-01: an unknown garage is 404.
 func TestAPIExportUnknownGarage(t *testing.T) {
 	srv, _ := newExportEnv(t)
 
-	if status, body, _ := getExport(t, srv, "NOPE", "date=2026-03-10"); status != http.StatusNotFound {
+	status, body, header := getExport(t, srv, "NOPE", "date=2026-03-10")
+	if status != http.StatusNotFound {
 		t.Fatalf("status = %d, want 404: %s", status, body)
 	}
+	assertErrorBody(t, body, header, "garage_not_found")
 }
 
 // EXPORTV-02: a missing date, a non-existent day or a non YYYY-MM-DD format is 400.
@@ -181,8 +206,10 @@ func TestAPIExportInvalidDate(t *testing.T) {
 	srv, _ := newExportEnv(t)
 
 	for _, query := range []string{"", "date=", "date=2026-02-30", "date=2026-1-5", "date=20261205"} {
-		if status, body, _ := getExport(t, srv, "GAR01", query); status != http.StatusBadRequest {
+		status, body, header := getExport(t, srv, "GAR01", query)
+		if status != http.StatusBadRequest {
 			t.Fatalf("query %q status = %d, want 400: %s", query, status, body)
 		}
+		assertErrorBody(t, body, header, "invalid_date")
 	}
 }
