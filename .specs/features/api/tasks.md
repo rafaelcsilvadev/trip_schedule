@@ -339,7 +339,7 @@ T22 → T23
 
 ---
 
-### T11: Sync repository
+### T11: Sync repository ✅
 
 **What**: Sync repository.
 **Where**: `internal/repository/trips.go`
@@ -353,11 +353,11 @@ T22 → T23
 
 **Done when**:
 
-- [ ] Upsert with `WHERE trips.updated_at < EXCLUDED.updated_at`
-- [ ] Returns created, updated, unchanged or stale
-- [ ] Cancel via sync clears allocation
-- [ ] Concurrent upserts of one `external_id` leave one row
-- [ ] Gate passes
+- [x] Upsert with `WHERE trips.updated_at < EXCLUDED.updated_at`
+- [x] Returns created, updated, unchanged or stale
+- [x] Cancel via sync clears allocation
+- [x] Concurrent upserts of one `external_id` leave one row
+- [x] Gate passes
 
 **Tests**: integration
 **Gate**: full
