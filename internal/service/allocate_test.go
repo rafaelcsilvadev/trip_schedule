@@ -198,6 +198,26 @@ func TestAllocateUsesConfiguredRest(t *testing.T) {
 	}
 }
 
+// ALLOC-12: the configured rest drives the conflict rule, not only the query.
+// With a 12h rest, a trip arriving 10h before departure is a driver_rest conflict
+// (it would be allowed under the 8h default).
+func TestAllocateAppliesConfiguredRestToConflicts(t *testing.T) {
+	f := newAlloc()
+	f.driverSlots = []domain.Slot{slot("A", t0.Add(-20*time.Hour), t0.Add(-10*time.Hour))}
+	_, err := service.NewAllocate(f, 12*time.Hour).Allocate(context.Background(), "T1", "D1", "V1")
+	var ce *apperr.ConflictError
+	if !errors.As(err, &ce) || ce.Code != "allocation_conflict" {
+		t.Fatalf("err = %v, want ConflictError allocation_conflict", err)
+	}
+	list, ok := ce.Conflicts.([]domain.Conflict)
+	if !ok || len(list) != 1 || list[0].Reason != domain.ReasonDriverRest {
+		t.Fatalf("conflicts = %+v, want one driver_rest", ce.Conflicts)
+	}
+	if f.assigned {
+		t.Error("stored an allocation despite conflict")
+	}
+}
+
 // ALLOCV-02, ALLOCV-04: missing records map to typed errors.
 func TestAllocateLookupErrors(t *testing.T) {
 	cases := []struct {
