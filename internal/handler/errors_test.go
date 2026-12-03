@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"trip_schedule/internal/apperr"
 	"trip_schedule/internal/handler"
 )
 
@@ -39,12 +40,12 @@ func TestWriteErrorMapsKindToStatus(t *testing.T) {
 		wantCode   string
 		wantMsg    string
 	}{
-		{"bad request", handler.NewError(handler.ErrBadRequest, "invalid_json", "bad body"), http.StatusBadRequest, "invalid_json", "bad body"},
-		{"not found", handler.NewError(handler.ErrNotFound, "trip_not_found", "no trip"), http.StatusNotFound, "trip_not_found", "no trip"},
-		{"unprocessable", handler.NewError(handler.ErrUnprocessable, "driver_not_found", "no driver"), http.StatusUnprocessableEntity, "driver_not_found", "no driver"},
-		{"conflict", &handler.ConflictError{Code: "trip_cancelled", Message: "trip is cancelled"}, http.StatusConflict, "trip_cancelled", "trip is cancelled"},
-		{"wrapped sentinel", fmt.Errorf("ctx: %w", handler.NewError(handler.ErrNotFound, "garage_not_found", "no garage")), http.StatusNotFound, "garage_not_found", "no garage"},
-		{"bare sentinel", handler.ErrBadRequest, http.StatusBadRequest, "bad_request", "bad request"},
+		{"bad request", apperr.New(apperr.ErrBadRequest, "invalid_json", "bad body"), http.StatusBadRequest, "invalid_json", "bad body"},
+		{"not found", apperr.New(apperr.ErrNotFound, "trip_not_found", "no trip"), http.StatusNotFound, "trip_not_found", "no trip"},
+		{"unprocessable", apperr.New(apperr.ErrUnprocessable, "driver_not_found", "no driver"), http.StatusUnprocessableEntity, "driver_not_found", "no driver"},
+		{"conflict", &apperr.ConflictError{Code: "trip_cancelled", Message: "trip is cancelled"}, http.StatusConflict, "trip_cancelled", "trip is cancelled"},
+		{"wrapped sentinel", fmt.Errorf("ctx: %w", apperr.New(apperr.ErrNotFound, "garage_not_found", "no garage")), http.StatusNotFound, "garage_not_found", "no garage"},
+		{"bare sentinel", apperr.ErrBadRequest, http.StatusBadRequest, "bad_request", "bad request"},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -66,7 +67,7 @@ func TestWriteErrorMapsKindToStatus(t *testing.T) {
 }
 
 func TestWriteErrorConflictListsConflicts(t *testing.T) {
-	err := &handler.ConflictError{
+	err := &apperr.ConflictError{
 		Code:      "allocation_conflict",
 		Message:   "allocation conflicts",
 		Conflicts: []map[string]string{{"reason": "driver_overlap"}},

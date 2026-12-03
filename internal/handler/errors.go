@@ -6,39 +6,9 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+
+	"trip_schedule/internal/apperr"
 )
-
-// Error kinds. Services wrap them with NewError to carry a code and message.
-var (
-	ErrBadRequest    = errors.New("bad request")
-	ErrNotFound      = errors.New("not found")
-	ErrUnprocessable = errors.New("unprocessable")
-)
-
-// kindError is a kind sentinel with the machine code and message sent to the client.
-type kindError struct {
-	kind    error
-	code    string
-	message string
-}
-
-func (e *kindError) Error() string { return e.message }
-func (e *kindError) Unwrap() error { return e.kind }
-
-// NewError returns an error of the given kind (ErrBadRequest, ErrNotFound or
-// ErrUnprocessable) with the code and message exposed to the client.
-func NewError(kind error, code, message string) error {
-	return &kindError{kind: kind, code: code, message: message}
-}
-
-// ConflictError is a 409 with a code and, for allocation conflicts, the list of conflicts.
-type ConflictError struct {
-	Code      string
-	Message   string
-	Conflicts any
-}
-
-func (e *ConflictError) Error() string { return e.Message }
 
 type errorBody struct {
 	Code      string `json:"code"`
@@ -56,15 +26,15 @@ func WriteError(w http.ResponseWriter, err error) {
 }
 
 func classify(err error) (int, errorBody) {
-	var conflict *ConflictError
+	var conflict *apperr.ConflictError
 	if errors.As(err, &conflict) {
 		return http.StatusConflict, errorBody{Code: conflict.Code, Message: conflict.Message, Conflicts: conflict.Conflicts}
 	}
 
-	var ke *kindError
+	var ke *apperr.Error
 	code, message := "", ""
 	if errors.As(err, &ke) {
-		code, message = ke.code, ke.message
+		code, message = ke.Code, ke.Message
 	}
 	fill := func(defCode, defMessage string) errorBody {
 		if code == "" {
@@ -77,11 +47,11 @@ func classify(err error) (int, errorBody) {
 	}
 
 	switch {
-	case errors.Is(err, ErrBadRequest):
+	case errors.Is(err, apperr.ErrBadRequest):
 		return http.StatusBadRequest, fill("bad_request", "bad request")
-	case errors.Is(err, ErrNotFound):
+	case errors.Is(err, apperr.ErrNotFound):
 		return http.StatusNotFound, fill("not_found", "not found")
-	case errors.Is(err, ErrUnprocessable):
+	case errors.Is(err, apperr.ErrUnprocessable):
 		return http.StatusUnprocessableEntity, fill("unprocessable", "unprocessable")
 	}
 

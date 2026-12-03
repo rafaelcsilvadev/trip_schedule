@@ -32,6 +32,7 @@ internal/domain/        trip.go, validate.go, conflict.go, tz.go, fixedwidth.go
 internal/repository/    trips.go, refdata.go, tx.go
 internal/service/       sync.go, allocate.go, cancel.go, schedule.go, export.go
 internal/handler/       router.go, sync.go, allocate.go, schedule.go, export.go, errors.go
+internal/apperr/        apperr.go (typed errors shared by service and handler)
 migrations/             0001_schema.up.sql, 0002_seed.up.sql (+ .down.sql)
 tests/                  integration and concurrency tests (package tests)
 docker-compose.yml, Dockerfile, Makefile
