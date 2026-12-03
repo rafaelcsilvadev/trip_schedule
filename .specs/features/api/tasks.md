@@ -562,9 +562,9 @@ T22 → T23
 
 **Done when**:
 
-- [ ] Returns trips of the garage in a UTC window joined with terminals, driver, vehicle
-- [ ] Garage lookup for 404
-- [ ] Gate passes
+- [x] Returns trips of the garage in a UTC window joined with terminals, driver, vehicle
+- [x] Garage lookup for 404
+- [x] Gate passes
 
 **Tests**: integration
 **Gate**: full
