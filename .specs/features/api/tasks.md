@@ -626,7 +626,7 @@ T22 → T23
 
 ---
 
-### T22: Dockerfile
+### T22: Dockerfile ✅
 
 **What**: Dockerfile.
 **Where**: `Dockerfile`
@@ -640,8 +640,8 @@ T22 → T23
 
 **Done when**:
 
-- [ ] `docker compose up` starts db and api, api answers a sync request
-- [ ] Gate passes
+- [x] `docker compose up` starts db and api, api answers a sync request
+- [x] Gate passes
 
 **Tests**: none
 **Gate**: build
