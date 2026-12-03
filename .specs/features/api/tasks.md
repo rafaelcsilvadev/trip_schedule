@@ -366,7 +366,7 @@ T22 → T23
 
 ---
 
-### T12: Sync service
+### T12: Sync service ✅
 
 **What**: Sync service.
 **Where**: `internal/service/sync.go`
@@ -380,10 +380,10 @@ T22 → T23
 
 **Done when**:
 
-- [ ] Processes each item in its own transaction
-- [ ] Builds summary whose counts add up to received
-- [ ] Database error on one item yields `failed` and continues
-- [ ] Gate passes
+- [x] Processes each item in its own transaction
+- [x] Builds summary whose counts add up to received
+- [x] Database error on one item yields `failed` and continues
+- [x] Gate passes
 
 **Tests**: unit
 **Gate**: quick
