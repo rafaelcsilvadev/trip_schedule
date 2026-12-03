@@ -71,6 +71,33 @@ func allocCall(srv *httptest.Server, tripID, driver, vehicle string) func() (int
 	}
 }
 
+// raceWhileHeld locks one row from a side transaction, then races fns. Every request must block on
+// that row, so a missing row lock shows up as requests finishing while it is still held.
+// It releases the row and returns the outcomes.
+func raceWhileHeld(t *testing.T, pool *pgxpool.Pool, holdSQL, missingMsg string, fns ...func() (int, error)) []outcome {
+	t.Helper()
+	ctx := context.Background()
+	hold, err := pool.Begin(ctx)
+	if err != nil {
+		t.Fatalf("begin hold: %v", err)
+	}
+	defer hold.Rollback(ctx)
+	if _, err := hold.Exec(ctx, holdSQL); err != nil {
+		t.Fatalf("hold row: %v", err)
+	}
+	done := make(chan []outcome, 1)
+	go func() { done <- race(fns...) }()
+	select {
+	case <-done:
+		t.Fatal(missingMsg)
+	case <-time.After(500 * time.Millisecond):
+	}
+	if err := hold.Commit(ctx); err != nil {
+		t.Fatalf("release row: %v", err)
+	}
+	return <-done
+}
+
 // CONC-03: 20 dispatchers allocate the same driver to 20 overlapping trips at once.
 // Exactly one gets 200, the other 19 get 409, and only the winner stores the driver.
 func TestConcSameDriverOverlappingTripsOneWinner(t *testing.T) {
@@ -84,8 +111,10 @@ func TestConcSameDriverOverlappingTripsOneWinner(t *testing.T) {
 		fns[i] = allocCall(srv, ids[i], "12345", vehicles[i%len(vehicles)])
 	}
 
+	outs := raceWhileHeld(t, pool, "SELECT 1 FROM drivers WHERE registration = '12345' FOR UPDATE",
+		"allocations finished while the driver row was locked: driver lock is missing", fns...)
 	wins, conflicts := 0, 0
-	for i, o := range race(fns...) {
+	for i, o := range outs {
 		switch {
 		case o.err != nil:
 			t.Fatalf("request %d: %v", i, o.err)
@@ -108,6 +137,48 @@ func TestConcSameDriverOverlappingTripsOneWinner(t *testing.T) {
 	}
 	if stored != 1 {
 		t.Fatalf("trips stored with driver 12345 = %d, want 1", stored)
+	}
+}
+
+// CONC-02: 4 dispatchers allocate 4 different drivers to 4 overlapping trips with one shared vehicle.
+// Exactly one gets 200, the other 3 get 409, and only the winner stores the vehicle.
+func TestConcSameVehicleOverlappingTripsOneWinner(t *testing.T) {
+	srv, pool := newConcurrencyServer(t)
+	drivers := []string{"12345", "12346", "12347", "12348"}
+	fns := make([]func() (int, error), len(drivers))
+	for i, d := range drivers {
+		id := insertTrip(t, pool, fmt.Sprintf("V-%d", i), "scheduled", allocBase, allocBase.Add(2*time.Hour), nil, nil)
+		fns[i] = allocCall(srv, id, d, "40512")
+	}
+
+	ctx := context.Background()
+	outs := raceWhileHeld(t, pool, "SELECT 1 FROM vehicles WHERE prefix = '40512' FOR UPDATE",
+		"allocations finished while the vehicle row was locked: vehicle lock is missing", fns...)
+
+	wins, conflicts := 0, 0
+	for i, o := range outs {
+		switch {
+		case o.err != nil:
+			t.Fatalf("request %d: %v", i, o.err)
+		case o.status == http.StatusOK:
+			wins++
+		case o.status == http.StatusConflict:
+			conflicts++
+		default:
+			t.Fatalf("request %d: status %d, want 200 or 409", i, o.status)
+		}
+	}
+	if wins != 1 || conflicts != len(drivers)-1 {
+		t.Fatalf("200s = %d, 409s = %d, want 1 and %d", wins, conflicts, len(drivers)-1)
+	}
+
+	var stored int
+	if err := pool.QueryRow(ctx,
+		"SELECT count(*) FROM trips WHERE vehicle_prefix = '40512'").Scan(&stored); err != nil {
+		t.Fatalf("count allocated: %v", err)
+	}
+	if stored != 1 {
+		t.Fatalf("trips stored with vehicle 40512 = %d, want 1", stored)
 	}
 }
 
