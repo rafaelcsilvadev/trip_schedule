@@ -280,58 +280,68 @@ func TestConcDisjointTriplesAllSucceed(t *testing.T) {
 	}
 }
 
-// CONC-04: a lock held on one driver never blocks allocations of unrelated drivers and vehicles.
-// The held driver's own request must still wait, which proves the lock is real and the others do not share it.
+// CONC-04: a lock held on one driver or one vehicle never blocks allocations of unrelated rows.
+// The held pair's own request must still wait, which proves the lock is real and the others do not share it.
+// Holding the driver and holding the vehicle (the last lock in the acquisition order) together catch a
+// shared lock placed at any point of the sequence.
 func TestConcHeldLockDoesNotBlockUnrelatedRows(t *testing.T) {
-	srv, pool := newConcurrencyServer(t)
-	ctx := context.Background()
-	drivers := []string{"12345", "12346", "12347", "12348"}
-	vehicles := []string{"40512", "40513", "40514", "40515"}
-	fns := make([]func() (int, error), len(drivers))
-	for i := range drivers {
-		id := insertTrip(t, pool, fmt.Sprintf("H-%d", i), "scheduled", allocBase, allocBase.Add(2*time.Hour), nil, nil)
-		fns[i] = allocCall(srv, id, drivers[i], vehicles[i])
+	cases := []struct{ name, holdSQL string }{
+		{"driver held", "SELECT 1 FROM drivers WHERE registration = '12345' FOR UPDATE"},
+		{"vehicle held", "SELECT 1 FROM vehicles WHERE prefix = '40512' FOR UPDATE"},
 	}
-
-	hold, err := pool.Begin(ctx)
-	if err != nil {
-		t.Fatalf("begin hold: %v", err)
-	}
-	defer hold.Rollback(ctx)
-	if _, err := hold.Exec(ctx, "SELECT 1 FROM drivers WHERE registration = '12345' FOR UPDATE"); err != nil {
-		t.Fatalf("hold driver row: %v", err)
-	}
-
-	heldDone := make(chan outcome, 1)
-	go func() {
-		s, err := fns[0]()
-		heldDone <- outcome{s, err}
-	}()
-	waitUntilBlocked(t, pool)
-	others := make(chan []outcome, 1)
-	go func() { others <- race(fns[1:]...) }()
-
-	select {
-	case outs := <-others:
-		for i, o := range outs {
-			if o.err != nil || o.status != http.StatusOK {
-				t.Fatalf("unrelated request %d: status %d err %v, want 200 while another driver is locked", i, o.status, o.err)
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			srv, pool := newConcurrencyServer(t)
+			ctx := context.Background()
+			drivers := []string{"12345", "12346", "12347", "12348"}
+			vehicles := []string{"40512", "40513", "40514", "40515"}
+			fns := make([]func() (int, error), len(drivers))
+			for i := range drivers {
+				id := insertTrip(t, pool, fmt.Sprintf("H-%d", i), "scheduled", allocBase, allocBase.Add(2*time.Hour), nil, nil)
+				fns[i] = allocCall(srv, id, drivers[i], vehicles[i])
 			}
-		}
-	case <-time.After(5 * time.Second):
-		t.Fatal("unrelated allocations blocked by a lock on another driver")
-	}
 
-	select {
-	case <-heldDone:
-		t.Fatal("request on the locked driver finished while the row was held")
-	case <-time.After(200 * time.Millisecond):
-	}
-	if err := hold.Commit(ctx); err != nil {
-		t.Fatalf("release driver row: %v", err)
-	}
-	if o := <-heldDone; o.err != nil || o.status != http.StatusOK {
-		t.Fatalf("held request: status %d err %v, want 200 after release", o.status, o.err)
+			hold, err := pool.Begin(ctx)
+			if err != nil {
+				t.Fatalf("begin hold: %v", err)
+			}
+			defer hold.Rollback(ctx)
+			if _, err := hold.Exec(ctx, c.holdSQL); err != nil {
+				t.Fatalf("hold row: %v", err)
+			}
+
+			heldDone := make(chan outcome, 1)
+			go func() {
+				s, err := fns[0]()
+				heldDone <- outcome{s, err}
+			}()
+			waitUntilBlocked(t, pool)
+			others := make(chan []outcome, 1)
+			go func() { others <- race(fns[1:]...) }()
+
+			select {
+			case outs := <-others:
+				for i, o := range outs {
+					if o.err != nil || o.status != http.StatusOK {
+						t.Fatalf("unrelated request %d: status %d err %v, want 200 while another row is locked", i, o.status, o.err)
+					}
+				}
+			case <-time.After(5 * time.Second):
+				t.Fatal("unrelated allocations blocked by a lock on another row")
+			}
+
+			select {
+			case <-heldDone:
+				t.Fatal("request on the locked row finished while the row was held")
+			case <-time.After(200 * time.Millisecond):
+			}
+			if err := hold.Commit(ctx); err != nil {
+				t.Fatalf("release row: %v", err)
+			}
+			if o := <-heldDone; o.err != nil || o.status != http.StatusOK {
+				t.Fatalf("held request: status %d err %v, want 200 after release", o.status, o.err)
+			}
+		})
 	}
 }
 
