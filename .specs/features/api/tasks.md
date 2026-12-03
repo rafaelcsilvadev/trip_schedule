@@ -235,7 +235,7 @@ T22 → T23
 
 ---
 
-### T7: Time zone conversion
+### T7: Time zone conversion ✅
 
 **What**: Time zone conversion.
 **Where**: `internal/domain/tz.go`
@@ -249,10 +249,10 @@ T22 → T23
 
 **Done when**:
 
-- [ ] `ParseLocal(s, loc)` accepts only `YYYY-MM-DDTHH:MM:SS` and rejects `Z` or offsets
-- [ ] Local 20:00 CBA converts to 00:00 UTC next day
-- [ ] `LocalDate(instant, loc)` returns the origin-zone date
-- [ ] Gate passes
+- [x] `ParseLocal(s, loc)` accepts only `YYYY-MM-DDTHH:MM:SS` and rejects `Z` or offsets
+- [x] Local 20:00 CBA converts to 00:00 UTC next day
+- [x] `LocalDate(instant, loc)` returns the origin-zone date
+- [x] Gate passes
 
 **Tests**: unit
 **Gate**: quick
