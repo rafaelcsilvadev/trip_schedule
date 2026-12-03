@@ -1,0 +1,191 @@
+package tests
+
+import (
+	"context"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"trip_schedule/internal/handler"
+	"trip_schedule/internal/service"
+)
+
+// newConcurrencyServer wires sync, allocate and cancel on one database.
+func newConcurrencyServer(t *testing.T) (*httptest.Server, *pgxpool.Pool) {
+	t.Helper()
+	pool := newPool(t)
+	mux := http.NewServeMux()
+	handler.NewSync(service.NewSync(service.NewPgSyncStore(pool))).Register(mux)
+	handler.NewAllocate(service.NewAllocate(service.NewPgAllocateStore(pool), testMinRest)).Register(mux)
+	handler.NewCancel(service.NewCancel(service.NewPgCancelStore(pool))).Register(mux)
+	srv := httptest.NewServer(mux)
+	t.Cleanup(srv.Close)
+	return srv, pool
+}
+
+// call posts body and returns the status. It never calls t.Fatal, so goroutines may use it.
+func call(url, body string) (int, error) {
+	resp, err := http.Post(url, "application/json", strings.NewReader(body))
+	if err != nil {
+		return 0, err
+	}
+	defer resp.Body.Close()
+	_, _ = io.Copy(io.Discard, resp.Body)
+	return resp.StatusCode, nil
+}
+
+type outcome struct {
+	status int
+	err    error
+}
+
+// race starts every fn at the same moment and collects the results in order.
+func race(fns ...func() (int, error)) []outcome {
+	out := make([]outcome, len(fns))
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+	for i, fn := range fns {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			<-start
+			s, err := fn()
+			out[i] = outcome{s, err}
+		}()
+	}
+	close(start)
+	wg.Wait()
+	return out
+}
+
+func allocCall(srv *httptest.Server, tripID, driver, vehicle string) func() (int, error) {
+	return func() (int, error) {
+		return call(srv.URL+"/trips/"+tripID+"/allocate", pairBody(driver, vehicle))
+	}
+}
+
+// CONC-03: 20 dispatchers allocate the same driver to 20 overlapping trips at once.
+// Exactly one gets 200, the other 19 get 409, and only the winner stores the driver.
+func TestConcSameDriverOverlappingTripsOneWinner(t *testing.T) {
+	srv, pool := newConcurrencyServer(t)
+	vehicles := []string{"40512", "40513", "40514", "40515"}
+	const n = 20
+	ids := make([]string, n)
+	fns := make([]func() (int, error), n)
+	for i := range n {
+		ids[i] = insertTrip(t, pool, fmt.Sprintf("T-%d", i), "scheduled", allocBase, allocBase.Add(2*time.Hour), nil, nil)
+		fns[i] = allocCall(srv, ids[i], "12345", vehicles[i%len(vehicles)])
+	}
+
+	wins, conflicts := 0, 0
+	for i, o := range race(fns...) {
+		switch {
+		case o.err != nil:
+			t.Fatalf("request %d: %v", i, o.err)
+		case o.status == http.StatusOK:
+			wins++
+		case o.status == http.StatusConflict:
+			conflicts++
+		default:
+			t.Fatalf("request %d: status %d, want 200 or 409", i, o.status)
+		}
+	}
+	if wins != 1 || conflicts != n-1 {
+		t.Fatalf("200s = %d, 409s = %d, want 1 and %d", wins, conflicts, n-1)
+	}
+
+	var stored int
+	if err := pool.QueryRow(context.Background(),
+		"SELECT count(*) FROM trips WHERE driver_registration = '12345'").Scan(&stored); err != nil {
+		t.Fatalf("count allocated: %v", err)
+	}
+	if stored != 1 {
+		t.Fatalf("trips stored with driver 12345 = %d, want 1", stored)
+	}
+}
+
+// CONC-05: allocations that cross drivers and vehicles finish without deadlock and all succeed.
+// The trips are days apart, so no rule conflicts and any failure here is a lock problem.
+func TestConcCrossedPairsNoDeadlock(t *testing.T) {
+	srv, pool := newConcurrencyServer(t)
+	day := 24 * time.Hour
+
+	const rounds = 15
+	xs := make([]string, rounds)
+	ys := make([]string, rounds)
+	for i := range rounds {
+		// Each trip sits on its own day so only locking, never a rule, can fail a request.
+		dx := allocBase.Add(time.Duration(2*i) * day)
+		dy := allocBase.Add(time.Duration(2*i+1) * day)
+		xs[i] = insertTrip(t, pool, fmt.Sprintf("X-%d", i), "scheduled", dx, dx.Add(2*time.Hour), nil, nil)
+		ys[i] = insertTrip(t, pool, fmt.Sprintf("Y-%d", i), "scheduled", dy, dy.Add(2*time.Hour), nil, nil)
+	}
+
+	done := make(chan []outcome, 1)
+	go func() {
+		var all []outcome
+		for i := range rounds {
+			all = append(all, race(
+				allocCall(srv, xs[i], "12345", "40513"),
+				allocCall(srv, ys[i], "12346", "40512"),
+				allocCall(srv, xs[i], "12346", "40512"),
+				allocCall(srv, ys[i], "12345", "40513"),
+			)...)
+		}
+		done <- all
+	}()
+
+	select {
+	case all := <-done:
+		for i, o := range all {
+			if o.err != nil || o.status != http.StatusOK {
+				t.Fatalf("request %d: status %d err %v, want 200", i, o.status, o.err)
+			}
+		}
+	case <-time.After(60 * time.Second):
+		t.Fatal("allocations did not finish in 60s: deadlock")
+	}
+}
+
+func syncCancelBody(ext string, updatedAt time.Time) string {
+	return fmt.Sprintf(`{"trips":[{
+  "external_id": %q, "garage_code": "GAR01", "line_code": "L1020",
+  "origin": "BSB", "destination": "GYN",
+  "departure": "2026-03-10T08:00:00", "arrival": "2026-03-10T10:00:00",
+  "status": "cancelled", "updated_at": %q}]}`, ext, updatedAt.Format(time.RFC3339))
+}
+
+// CONC-06 and CANCEL-06: sync cancel, local cancel and allocate race on the same trip.
+// Whatever order wins, the trip ends cancelled with no driver or vehicle, and nothing returns 5xx.
+func TestConcSyncAllocateCancelLeavesNoCancelledAllocation(t *testing.T) {
+	srv, pool := newConcurrencyServer(t)
+	newer := allocBase.Add(24 * time.Hour)
+
+	for round := range 30 {
+		ext := fmt.Sprintf("R-%d", round)
+		id := insertTrip(t, pool, ext, "scheduled", allocBase, allocBase.Add(2*time.Hour), nil, nil)
+
+		outs := race(
+			allocCall(srv, id, "12345", "40512"),
+			func() (int, error) { return call(srv.URL+"/trips/"+id+"/cancel", "") },
+			func() (int, error) { return call(srv.URL+"/sync/trips", syncCancelBody(ext, newer)) },
+		)
+		for i, o := range outs {
+			if o.err != nil || o.status >= 500 {
+				t.Fatalf("round %d request %d: status %d err %v, want no 5xx", round, i, o.status, o.err)
+			}
+		}
+
+		if st, _ := storedStatus(t, pool, id); st != "cancelled" {
+			t.Fatalf("round %d: status = %q, want cancelled", round, st)
+		}
+		wantAllocation(t, pool, id, "", "")
+	}
+}

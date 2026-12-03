@@ -535,11 +535,11 @@ T22 → T23
 
 **Done when**:
 
-- [ ] 20 goroutines on one driver and overlapping trips give exactly one 200
-- [ ] Opposite lock order test finishes without deadlock
-- [ ] Sync vs allocate vs cancel leaves no cancelled trip with allocation
-- [ ] Passes with `-race -count=10`
-- [ ] Gate passes
+- [x] 20 goroutines on one driver and overlapping trips give exactly one 200
+- [x] Opposite lock order test finishes without deadlock
+- [x] Sync vs allocate vs cancel leaves no cancelled trip with allocation
+- [x] Passes with `-race -count=10`
+- [x] Gate passes
 
 **Tests**: integration
 **Gate**: full
