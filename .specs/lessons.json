@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 9,
+  "next_id": 11,
   "lessons": [
     {
       "id": "L-001",
@@ -148,6 +148,42 @@
       ],
       "created": "2026-12-03T10:29:39Z",
       "last_seen": "2026-12-03T10:29:39Z"
+    },
+    {
+      "id": "L-009",
+      "key": "surviving_mutant::wait until the contended request is observably blocked before starting the unrelated ones so a non blocking concurrency test fails on every run",
+      "text": "Wait until the contended request is observably blocked before starting the unrelated ones, so a non-blocking concurrency test fails on every run",
+      "signal": "surviving_mutant",
+      "scope": "concurrency",
+      "status": "candidate",
+      "features": [
+        "trip-allocation"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M15 internal/repository/allocate.go:51; tests/concurrency_test.go:305-311; CONC-04 (concurrency)"
+      ],
+      "created": "2026-12-03T10:44:58Z",
+      "last_seen": "2026-12-03T10:44:58Z"
+    },
+    {
+      "id": "L-010",
+      "key": "surviving_mutant::hold the last lock in the acquisition order when proving unrelated operations do not block so a shared lock at any earlier point is caught",
+      "text": "Hold the last lock in the acquisition order when proving unrelated operations do not block, so a shared lock at any earlier point is caught",
+      "signal": "surviving_mutant",
+      "scope": "concurrency",
+      "status": "candidate",
+      "features": [
+        "trip-allocation"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M15b, M15c internal/repository/allocate.go:72; tests/concurrency_test.go:301; CONC-04 (concurrency)"
+      ],
+      "created": "2026-12-03T11:07:34Z",
+      "last_seen": "2026-12-03T11:07:34Z"
     }
   ]
 }

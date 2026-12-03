@@ -62,6 +62,18 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: M17 internal/app/app.go:23; CANCEL-01 (wiring) (wiring)
 - last seen: 2026-12-03T10:29:39Z
 
+### L-009 - Wait until the contended request is observably blocked before starting the unrelated ones, so a non-blocking concurrency test fails on every run
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `concurrency` · harmful: 0
+- features: trip-allocation
+- evidence: M15 internal/repository/allocate.go:51; tests/concurrency_test.go:305-311; CONC-04 (concurrency)
+- last seen: 2026-12-03T10:44:58Z
+
+### L-010 - Hold the last lock in the acquisition order when proving unrelated operations do not block, so a shared lock at any earlier point is caught
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `concurrency` · harmful: 0
+- features: trip-allocation
+- evidence: M15b, M15c internal/repository/allocate.go:72; tests/concurrency_test.go:301; CONC-04 (concurrency)
+- last seen: 2026-12-03T11:07:34Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
