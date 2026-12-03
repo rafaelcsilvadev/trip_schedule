@@ -307,6 +307,7 @@ func TestConcHeldLockDoesNotBlockUnrelatedRows(t *testing.T) {
 		s, err := fns[0]()
 		heldDone <- outcome{s, err}
 	}()
+	waitUntilBlocked(t, pool)
 	others := make(chan []outcome, 1)
 	go func() { others <- race(fns[1:]...) }()
 
@@ -332,4 +333,25 @@ func TestConcHeldLockDoesNotBlockUnrelatedRows(t *testing.T) {
 	if o := <-heldDone; o.err != nil || o.status != http.StatusOK {
 		t.Fatalf("held request: status %d err %v, want 200 after release", o.status, o.err)
 	}
+}
+
+// waitUntilBlocked polls until a backend waits on a lock. Starting the unrelated requests only
+// after the contended one is blocked means a lock shared by every allocation queues them behind it,
+// so they miss the deadline on every run instead of only when the scheduler orders them badly.
+func waitUntilBlocked(t *testing.T, pool *pgxpool.Pool) {
+	t.Helper()
+	deadline := time.Now().Add(5 * time.Second)
+	for time.Now().Before(deadline) {
+		var waiting int
+		err := pool.QueryRow(context.Background(),
+			"SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock'").Scan(&waiting)
+		if err != nil {
+			t.Fatalf("query waiting backends: %v", err)
+		}
+		if waiting > 0 {
+			return
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	t.Fatal("the request on the locked driver never blocked on a lock")
 }
