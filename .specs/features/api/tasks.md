@@ -444,7 +444,7 @@ T22 → T23
 
 ---
 
-### T15: Allocate service
+### T15: Allocate service ✅
 
 **What**: Allocate service.
 **Where**: `internal/service/allocate.go`
@@ -458,10 +458,10 @@ T22 → T23
 
 **Done when**:
 
-- [ ] Maps garage mismatch, unknown driver or vehicle, cancelled trip to typed errors
-- [ ] Replace and same-pair idempotence
-- [ ] Uses `domain.Conflicts` with configured rest
-- [ ] Gate passes
+- [x] Maps garage mismatch, unknown driver or vehicle, cancelled trip to typed errors
+- [x] Replace and same-pair idempotence
+- [x] Uses `domain.Conflicts` with configured rest
+- [x] Gate passes
 
 **Tests**: unit
 **Gate**: quick
