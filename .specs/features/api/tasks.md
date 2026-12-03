@@ -418,7 +418,7 @@ T22 → T23
 
 ---
 
-### T14: Allocation repository with locks
+### T14: Allocation repository with locks ✅
 
 **What**: Allocation repository with locks.
 **Where**: `internal/repository/allocate.go`
@@ -432,10 +432,10 @@ T22 → T23
 
 **Done when**:
 
-- [ ] Locks trip, driver, vehicle in that order inside one transaction
-- [ ] Candidate-conflict queries only on scheduled trips excluding the trip itself
-- [ ] Rollback leaves previous allocation intact
-- [ ] Gate passes
+- [x] Locks trip, driver, vehicle in that order inside one transaction
+- [x] Candidate-conflict queries only on scheduled trips excluding the trip itself
+- [x] Rollback leaves previous allocation intact
+- [x] Gate passes
 
 **Tests**: integration
 **Gate**: full
