@@ -261,7 +261,7 @@ T22 → T23
 
 ---
 
-### T8: Trip validation
+### T8: Trip validation ✅
 
 **What**: Trip validation.
 **Where**: `internal/domain/validate.go`
@@ -275,9 +275,9 @@ T22 → T23
 
 **Done when**:
 
-- [ ] One table-driven case per rule SYNC-13 to SYNC-20
-- [ ] Returns every field error of an item, not only the first
-- [ ] Gate passes
+- [x] One table-driven case per rule SYNC-13 to SYNC-20
+- [x] Returns every field error of an item, not only the first
+- [x] Gate passes
 
 **Tests**: unit
 **Gate**: quick
