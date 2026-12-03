@@ -313,7 +313,7 @@ T22 → T23
 
 ---
 
-### T10: Fixed-width formatter
+### T10: Fixed-width formatter ✅
 
 **What**: Fixed-width formatter.
 **Where**: `internal/domain/fixedwidth.go`
@@ -327,10 +327,10 @@ T22 → T23
 
 **Done when**:
 
-- [ ] Header, detail and footer builders each return exactly 80 chars
-- [ ] Detail for the PDF sample equals the PDF example line
-- [ ] Padding rules numeric zeros left and alpha spaces right
-- [ ] Gate passes
+- [x] Header, detail and footer builders each return exactly 80 chars
+- [x] Detail for the PDF sample equals the PDF example line
+- [x] Padding rules numeric zeros left and alpha spaces right
+- [x] Gate passes
 
 **Tests**: unit
 **Gate**: quick
