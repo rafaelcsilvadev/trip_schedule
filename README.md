@@ -15,6 +15,46 @@ Spec-driven (`tlc-spec-driven`). Cada feature tem uma spec com critérios em EAR
 
 As decisões de projeto (ADs) ficam em [`.specs/STATE.md`](.specs/STATE.md). As decisões de comportamento ficam na tabela "Assumptions & Open Questions" de cada spec. O resumo está abaixo.
 
+## Método: Spec-Driven Development (SDD)
+
+### O que é
+
+SDD inverte a ordem usual: a **especificação** vem antes do código e é o artefato principal. Primeiro se escreve *o que* o sistema deve fazer, em critérios testáveis. Depois se desenha *como*, quebra-se em tarefas pequenas, implementa-se e verifica-se contra a spec. Código e testes são derivados da spec, não o contrário.
+
+Neste projeto cada feature passou por quatro fases (skill `tlc-spec-driven`):
+
+| Fase | Produto | Onde está |
+|---|---|---|
+| Specify | Requisitos em EARS ("QUANDO X, ENTÃO o sistema DEVE Y") com ID rastreável, mais premissas e perguntas em aberto | `.specs/features/*/spec.md` |
+| Design | Decisões de arquitetura (ADs) e contratos | `.specs/STATE.md` |
+| Tasks | Tarefas atômicas, cada uma ligada a requisitos e a um commit | `.specs/features/*/` |
+| Execute | Teste primeiro (ver falhar), código, commit pequeno, verificação independente | `internal/`, `tests/`, `validation.md` |
+
+### Por que usar, em vez de fazer tudo "na mão"
+
+- **Ambiguidade sai cedo.** Perguntas como "o que acontece se a viagem já foi cancelada?" são respondidas na spec, não descobertas em um bug. Cada resposta vira uma linha rastreável.
+- **IA precisa de contexto explícito.** Sem spec, o assistente adivinha requisitos e gera código plausível, porém errado. Com spec, o prompt é "implemente o requisito X-03", que é verificável.
+- **Rastreabilidade.** Requisito → tarefa → teste → commit. Dá para provar que cada critério tem evidência (`validation.md`) e achar o que ficou sem cobertura.
+- **Verificação não depende de boa vontade.** Quem escreve o código não é quem o valida. Scripts determinísticos checam a estrutura das specs, e um verificador independente exige evidência por critério.
+- **Commits pequenos e revisáveis.** Tarefas atômicas geram um commit lógico cada, que compila e passa nos testes.
+- **Decisões ficam registradas.** O "porquê" não se perde no chat. Está em `STATE.md` e na tabela de premissas de cada spec.
+- **O processo aprende.** Falhas encontradas na verificação viram lições (`.specs/LESSONS.md`), reaproveitadas nas próximas features.
+
+O custo é real: escrever spec leva tempo e é excessivo para um script de 20 linhas. Compensa quando há regras de negócio, concorrência e vários endpoints, como aqui.
+
+### Quem faz o quê
+
+| Etapa | IA | Dev |
+|---|---|---|
+| Specify | Levanta casos de borda, redige os critérios em EARS, aponta lacunas | **Decide** as regras de negócio, responde às perguntas em aberto, aprova a spec |
+| Design | Propõe alternativas (A, B, C) com trade-offs e uma recomendação | **Escolhe** a arquitetura e registra a decisão. Discorda quando vê custo ou caso que falha |
+| Tasks | Quebra o design em tarefas atômicas e ordena as dependências | Revisa o tamanho e a ordem. Pede nova divisão se a tarefa estiver grande |
+| Execute | Escreve o teste, roda e confirma que falha pelo motivo certo, implementa, roda a suíte | Define a regra "ver vermelho primeiro" e o limite de commit. Acompanha e interrompe quando sai do rumo |
+| Verify | Um verificador separado do autor confere cada critério com evidência e testa se os testes discriminam (mutantes) | Lê o relatório, decide o que corrigir, aceitar ou deixar como limitação conhecida |
+| Entrega | Sugere os commits e redige a descrição do PR | **Faz** o commit e o push, abre o PR e responde ao review. Nada sai sem pedido explícito |
+
+Regra prática: a IA **executa e propõe**, o dev **decide e responde pelo resultado**. Requisitos, trade-offs, aceite e publicação são sempre do dev. A IA nunca faz push nem abre PR por conta própria.
+
 ## Decisões principais
 
 ### Arquitetura
