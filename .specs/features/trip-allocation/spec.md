@@ -162,11 +162,11 @@ Dispatchers assign a driver and a vehicle to each trip, and cancel trips. Assign
 | CONC-04 | P1: Concurrency (no false blocking) | Design | Pending |
 | CONC-05 | P1: Concurrency (no deadlock) | Design | Pending |
 | CONC-06 | P1: Concurrency (sync vs allocate) | Design | Pending |
-| CANCEL-01 | P1: Cancel (release) | Design | Pending |
-| CANCEL-02 | P1: Cancel (kept in history) | Design | Pending |
-| CANCEL-03 | P1: Cancel (frees resources) | Design | Pending |
-| CANCEL-04 | P1: Cancel (idempotent) | Design | Pending |
-| CANCEL-05 | P1: Cancel (unknown id) | Design | Pending |
+| CANCEL-01 | P1: Cancel (release) | T17 | Done |
+| CANCEL-02 | P1: Cancel (kept in history) | T17 | Done |
+| CANCEL-03 | P1: Cancel (frees resources) | T17 | Done |
+| CANCEL-04 | P1: Cancel (idempotent) | T17 | Done |
+| CANCEL-05 | P1: Cancel (unknown id) | T17 | Done |
 | CANCEL-06 | P1: Cancel (vs allocate race) | Design | Pending |
 | ALLOCV-01 | P2: Validation (body) | T16 | Done |
 | ALLOCV-02 | P2: Validation (unknown driver or vehicle) | T16 | Done |

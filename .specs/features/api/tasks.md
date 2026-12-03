@@ -509,10 +509,10 @@ T22 → T23
 
 **Done when**:
 
-- [ ] `POST /trips/{id}/cancel` clears allocation and keeps the trip
-- [ ] Second cancel returns 200 unchanged
-- [ ] Freed driver can be allocated to a previously conflicting trip
-- [ ] Gate passes
+- [x] `POST /trips/{id}/cancel` clears allocation and keeps the trip
+- [x] Second cancel returns 200 unchanged
+- [x] Freed driver can be allocated to a previously conflicting trip
+- [x] Gate passes
 
 **Tests**: integration
 **Gate**: full
