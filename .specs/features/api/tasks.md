@@ -158,7 +158,7 @@ T22 → T23
 
 ---
 
-### T4: Config loader
+### T4: Config loader ✅
 
 **What**: Config loader.
 **Where**: `internal/config/config.go`
@@ -172,10 +172,10 @@ T22 → T23
 
 **Done when**:
 
-- [ ] `MIN_REST_HOURS` defaults to 8
-- [ ] invalid value fails startup
-- [ ] `DATABASE_URL` and `PORT` required or defaulted
-- [ ] Gate passes
+- [x] `MIN_REST_HOURS` defaults to 8
+- [x] invalid value fails startup
+- [x] `DATABASE_URL` and `PORT` required or defaulted
+- [x] Gate passes
 
 **Tests**: unit
 **Gate**: quick

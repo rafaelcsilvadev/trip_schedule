@@ -155,7 +155,7 @@ Dispatchers assign a driver and a vehicle to each trip, and cancel trips. Assign
 | ALLOC-09 | P1: Allocate (failed replace keeps old) | Design | Pending |
 | ALLOC-10 | P1: Allocate (same pair idempotent) | Design | Pending |
 | ALLOC-11 | P1: Allocate (UTC comparison) | Design | Pending |
-| ALLOC-12 | P1: Allocate (rest config) | Design | Pending |
+| ALLOC-12 | P1: Allocate (rest config) | T4 | Done |
 | CONC-01 | P1: Concurrency (driver) | Design | Pending |
 | CONC-02 | P1: Concurrency (vehicle) | Design | Pending |
 | CONC-03 | P1: Concurrency (N-way) | Design | Pending |
