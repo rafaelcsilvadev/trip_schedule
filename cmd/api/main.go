@@ -57,7 +57,7 @@ func run(log *slog.Logger) error {
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,
-		Handler:           newMux(pool),
+		Handler:           newMux(pool, cfg.MinRest),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
@@ -82,12 +82,13 @@ func run(log *slog.Logger) error {
 }
 
 // newMux builds the route table. Feature handlers register here as they land.
-func newMux(pool *pgxpool.Pool) *http.ServeMux {
+func newMux(pool *pgxpool.Pool, minRest time.Duration) *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
 	})
 	handler.NewSync(service.NewSync(service.NewPgSyncStore(pool))).Register(mux)
+	handler.NewAllocate(service.NewAllocate(service.NewPgAllocateStore(pool), minRest)).Register(mux)
 	return mux
 }
 

@@ -470,7 +470,7 @@ T22 → T23
 
 ---
 
-### T16: Allocate handler
+### T16: Allocate handler ✅
 
 **What**: Allocate handler.
 **Where**: `internal/handler/allocate.go`
@@ -484,9 +484,9 @@ T22 → T23
 
 **Done when**:
 
-- [ ] `POST /trips/{id}/allocate` returns 200, 400, 404, 409 with conflict list, 422
-- [ ] Covers ALLOC-01 to ALLOC-10 and ALLOCV-01 to ALLOCV-04
-- [ ] Gate passes
+- [x] `POST /trips/{id}/allocate` returns 200, 400, 404, 409 with conflict list, 422
+- [x] Covers ALLOC-01 to ALLOC-10 and ALLOCV-01 to ALLOCV-04
+- [x] Gate passes
 
 **Tests**: integration
 **Gate**: full

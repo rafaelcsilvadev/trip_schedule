@@ -144,16 +144,16 @@ Dispatchers assign a driver and a vehicle to each trip, and cancel trips. Assign
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| ALLOC-01 | P1: Allocate (success) | Design | Pending |
-| ALLOC-02 | P1: Allocate (driver overlap) | Design | Pending |
-| ALLOC-03 | P1: Allocate (driver rest) | Design | Pending |
-| ALLOC-04 | P1: Allocate (vehicle overlap) | Design | Pending |
-| ALLOC-05 | P1: Allocate (rest boundary) | Design | Pending |
-| ALLOC-06 | P1: Allocate (vehicle boundary) | Design | Pending |
-| ALLOC-07 | P1: Allocate (cancelled trip) | Design | Pending |
-| ALLOC-08 | P1: Allocate (replace) | Design | Pending |
-| ALLOC-09 | P1: Allocate (failed replace keeps old) | Design | Pending |
-| ALLOC-10 | P1: Allocate (same pair idempotent) | Design | Pending |
+| ALLOC-01 | P1: Allocate (success) | T16 | Done |
+| ALLOC-02 | P1: Allocate (driver overlap) | T16 | Done |
+| ALLOC-03 | P1: Allocate (driver rest) | T16 | Done |
+| ALLOC-04 | P1: Allocate (vehicle overlap) | T16 | Done |
+| ALLOC-05 | P1: Allocate (rest boundary) | T16 | Done |
+| ALLOC-06 | P1: Allocate (vehicle boundary) | T16 | Done |
+| ALLOC-07 | P1: Allocate (cancelled trip) | T16 | Done |
+| ALLOC-08 | P1: Allocate (replace) | T16 | Done |
+| ALLOC-09 | P1: Allocate (failed replace keeps old) | T16 | Done |
+| ALLOC-10 | P1: Allocate (same pair idempotent) | T16 | Done |
 | ALLOC-11 | P1: Allocate (UTC comparison) | Design | Pending |
 | ALLOC-12 | P1: Allocate (rest config) | T4 | Done |
 | CONC-01 | P1: Concurrency (driver) | Design | Pending |
@@ -168,10 +168,10 @@ Dispatchers assign a driver and a vehicle to each trip, and cancel trips. Assign
 | CANCEL-04 | P1: Cancel (idempotent) | Design | Pending |
 | CANCEL-05 | P1: Cancel (unknown id) | Design | Pending |
 | CANCEL-06 | P1: Cancel (vs allocate race) | Design | Pending |
-| ALLOCV-01 | P2: Validation (body) | Design | Pending |
-| ALLOCV-02 | P2: Validation (unknown driver or vehicle) | Design | Pending |
-| ALLOCV-03 | P2: Validation (garage mismatch) | Design | Pending |
-| ALLOCV-04 | P2: Validation (trip id) | Design | Pending |
+| ALLOCV-01 | P2: Validation (body) | T16 | Done |
+| ALLOCV-02 | P2: Validation (unknown driver or vehicle) | T16 | Done |
+| ALLOCV-03 | P2: Validation (garage mismatch) | T16 | Done |
+| ALLOCV-04 | P2: Validation (trip id) | T16 | Done |
 
 **Coverage:** 28 total, 0 mapped to tasks, 28 unmapped ⚠️
 
