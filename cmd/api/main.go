@@ -19,10 +19,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"trip_schedule/internal/app"
 	"trip_schedule/internal/config"
-	"trip_schedule/internal/handler"
-	"trip_schedule/internal/repository"
-	"trip_schedule/internal/service"
 	"trip_schedule/migrations"
 )
 
@@ -58,7 +56,7 @@ func run(log *slog.Logger) error {
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,
-		Handler:           newMux(pool, cfg.MinRest),
+		Handler:           app.NewMux(pool, cfg.MinRest),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
@@ -80,20 +78,6 @@ func run(log *slog.Logger) error {
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), shutdownTimeout)
 	defer cancel()
 	return srv.Shutdown(shutdownCtx)
-}
-
-// newMux builds the route table. Feature handlers register here as they land.
-func newMux(pool *pgxpool.Pool, minRest time.Duration) *http.ServeMux {
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
-		w.WriteHeader(http.StatusOK)
-	})
-	handler.NewSync(service.NewSync(service.NewPgSyncStore(pool))).Register(mux)
-	handler.NewAllocate(service.NewAllocate(service.NewPgAllocateStore(pool), minRest)).Register(mux)
-	handler.NewCancel(service.NewCancel(service.NewPgCancelStore(pool))).Register(mux)
-	handler.NewSchedule(service.NewSchedule(repository.NewSchedule(pool))).Register(mux)
-	handler.NewExport(service.NewExport(repository.NewSchedule(pool), time.Now)).Register(mux)
-	return mux
 }
 
 // migrateUp applies the embedded migrations, retrying while the database is
