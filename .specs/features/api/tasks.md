@@ -650,7 +650,7 @@ T22 → T23
 
 ---
 
-### T23: README run, tests and wrap-up
+### T23: README run, tests and wrap-up ✅
 
 **What**: README run, tests and wrap-up.
 **Where**: `README.md`
@@ -664,9 +664,9 @@ T22 → T23
 
 **Done when**:
 
-- [ ] Fills how to run, how to test, what was left out and time spent
-- [ ] Records any decision changed during implementation
-- [ ] Gate passes
+- [x] Fills how to run, how to test, what was left out and time spent
+- [x] Records any decision changed during implementation
+- [x] Gate passes
 
 **Tests**: none
 **Gate**: build

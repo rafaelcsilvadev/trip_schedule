@@ -2,8 +2,6 @@
 
 API em Go para escala de viagens: recebe viagens do sistema legado, aloca motorista e veículo sem conflito, cancela, e gera a escala do dia (JSON e arquivo de largura fixa). Enunciado: [`documents/desafio-tecnico-pleno-escala-de-viagens.pdf`](documents/desafio-tecnico-pleno-escala-de-viagens.pdf).
 
-> **Status:** specs escritas em `.specs/`. Código, migrations, testes e `docker compose` ainda não existem. As seções "Como subir" e "Como rodar os testes" serão preenchidas na implementação.
-
 ## Como foi planejado
 
 Spec-driven (`tlc-spec-driven`). Cada feature tem uma spec com critérios em EARS e IDs rastreáveis:
@@ -59,16 +57,60 @@ As decisões de projeto (ADs) ficam em [`.specs/STATE.md`](.specs/STATE.md). As 
 
 ## Como subir
 
-_A preencher na implementação._
+Requer Docker com Compose.
+
+```bash
+docker compose up --build
+```
+
+A API sobe em `http://localhost:8080`. As migrations (schema e seed) rodam sozinhas na partida, com nova tentativa enquanto o Postgres fica pronto. `GET /healthz` responde `200`.
+
+Variáveis (já definidas no `docker-compose.yml`): `DATABASE_URL` (obrigatória), `PORT` (padrão `8080`), `MIN_REST_HOURS` (padrão `8`).
+
+Dados de seed: garagens `GAR01` e `GAR02`, terminais `BSB`, `GYN`, `FOR`, `CBA`, `PVH`, `MAO`, 8 motoristas (matrículas `12345`..`12348` na `GAR01`, `22345`..`22348` na `GAR02`) e 8 veículos (prefixos `40512`..`40515` na `GAR01`, `50512`..`50515` na `GAR02`).
+
+Rotas:
+
+| Rota | Função |
+|---|---|
+| `POST /sync/trips` | Recebe o lote do legado |
+| `POST /trips/{id}/allocate` | Aloca motorista e veículo |
+| `POST /trips/{id}/cancel` | Cancela e libera a alocação |
+| `GET /garages/{code}/daily-schedule?date=YYYY-MM-DD` | Escala do dia em JSON |
+| `GET /garages/{code}/export?date=YYYY-MM-DD` | Escala do dia em largura fixa |
+| `GET /healthz` | Saúde |
 
 ## Como rodar os testes
 
-_A preencher na implementação._
+Testes unitários não precisam de banco:
+
+```bash
+go test ./internal/...
+```
+
+Testes de integração e de concorrência precisam de Postgres. Sem `TEST_DATABASE_URL` eles são pulados (`t.Skip`):
+
+```bash
+docker compose up -d db
+export TEST_DATABASE_URL='postgres://trip:trip@localhost:5432/trip_schedule?sslmode=disable'
+go test -race ./...
+go test -race -count=10 ./tests/... -run Conc   # corridas de alocação
+```
+
+Os testes de integração aplicam as migrations e esvaziam a tabela `trips` a cada teste. Use um banco descartável, não o de produção.
 
 ## O que ficou de fora e como eu faria
 
-_A preencher ao final, com base no que sobrar do prazo._
+- **Revalidar conflito no sync.** Hoje um sync mais novo que muda horário não rechecka a alocação (veja "Limitações conhecidas"). Eu detectaria o conflito e desalocaria ou marcaria a viagem como `needs_review`.
+- **Autenticação, paginação e cadastro de motoristas, veículos e garagens.** O enunciado permite seed. Eu adicionaria cadastro e paginação na escala.
+- **Garantia no banco.** A regra de conflito é da aplicação (AD-002). Uma exclusion constraint cobriria a sobreposição de veículo, mas não o descanso do motorista.
+- **Observabilidade.** Só log JSON estruturado. Faltam métricas e rastreio.
+- **CI.** Os testes de integração rodam local. Eu rodaria `go test -race ./...` com um serviço Postgres no pipeline.
+
+## Decisões mudadas na implementação
+
+Nenhuma AD (AD-001 a AD-004) mudou. Único ajuste de estrutura: os erros tipados foram movidos para o pacote `apperr` (commit `6fedf94`) para evitar import circular entre domínio e handler. Nenhum marcador `SPEC_DEVIATION` no código.
 
 ## Tempo gasto
 
-_A preencher ao final._
+Pelo histórico do git, a implementação (migrations até Dockerfile) ocorreu entre 05:47 e 06:36 de 2026-12-03, cerca de 50 minutos de commits. Specs, design e tasks vieram antes, na sessão de planejamento. O tempo total declarado ao avaliador deve ser conferido por quem fez o desafio.
