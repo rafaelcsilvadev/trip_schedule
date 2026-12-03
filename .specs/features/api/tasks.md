@@ -300,11 +300,11 @@ T22 → T23
 
 **Done when**:
 
-- [ ] Driver overlap, driver rest and vehicle overlap classified
-- [ ] Gap of 8h00 allowed, 7h59 rejected
-- [ ] Vehicle touching at one instant allowed
-- [ ] Cancelled and self trips ignored
-- [ ] Gate passes
+- [x] Driver overlap, driver rest and vehicle overlap classified
+- [x] Gap of 8h00 allowed, 7h59 rejected
+- [x] Vehicle touching at one instant allowed
+- [x] Cancelled and self trips ignored
+- [x] Gate passes
 
 **Tests**: unit
 **Gate**: quick
