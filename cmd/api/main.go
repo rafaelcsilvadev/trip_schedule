@@ -21,6 +21,7 @@ import (
 
 	"trip_schedule/internal/config"
 	"trip_schedule/internal/handler"
+	"trip_schedule/internal/repository"
 	"trip_schedule/internal/service"
 	"trip_schedule/migrations"
 )
@@ -90,6 +91,7 @@ func newMux(pool *pgxpool.Pool, minRest time.Duration) *http.ServeMux {
 	handler.NewSync(service.NewSync(service.NewPgSyncStore(pool))).Register(mux)
 	handler.NewAllocate(service.NewAllocate(service.NewPgAllocateStore(pool), minRest)).Register(mux)
 	handler.NewCancel(service.NewCancel(service.NewPgCancelStore(pool))).Register(mux)
+	handler.NewSchedule(service.NewSchedule(repository.NewSchedule(pool))).Register(mux)
 	return mux
 }
 

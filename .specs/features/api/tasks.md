@@ -573,7 +573,7 @@ T22 → T23
 
 ---
 
-### T20: Schedule service and handler
+### T20: Schedule service and handler ✅
 
 **What**: Schedule service and handler.
 **Where**: `internal/service/schedule.go`
@@ -587,10 +587,10 @@ T22 → T23
 
 **Done when**:
 
-- [ ] Filters by origin-local date, sorts by departure then external_id
-- [ ] `GET /garages/{code}/daily-schedule` covers SCHED-01 to SCHED-09 and SCHEDV-01 to SCHEDV-02
-- [ ] 23:30 CBA trip lands on its local date
-- [ ] Gate passes
+- [x] Filters by origin-local date, sorts by departure then external_id
+- [x] `GET /garages/{code}/daily-schedule` covers SCHED-01 to SCHED-09 and SCHEDV-01 to SCHEDV-02
+- [x] 23:30 CBA trip lands on its local date
+- [x] Gate passes
 
 **Tests**: integration
 **Gate**: full

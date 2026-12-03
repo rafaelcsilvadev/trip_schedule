@@ -88,19 +88,19 @@ Operators need to see, per garage and per day, which trips depart, with local ti
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| SCHED-01 | P1: Daily schedule (day filter) | Design | Pending |
-| SCHED-02 | P1: Daily schedule (local times) | Design | Pending |
-| SCHED-03 | P1: Daily schedule (midnight crossing) | Design | Pending |
-| SCHED-04 | P1: Daily schedule (origin zone day) | Design | Pending |
-| SCHED-05 | P1: Daily schedule (cancelled) | Design | Pending |
-| SCHED-06 | P1: Daily schedule (allocation) | Design | Pending |
-| SCHED-07 | P1: Daily schedule (ordering) | Design | Pending |
-| SCHED-08 | P1: Daily schedule (empty day) | Design | Pending |
-| SCHED-09 | P1: Daily schedule (garage isolation) | Design | Pending |
-| SCHEDV-01 | P2: Validation (garage 404) | Design | Pending |
-| SCHEDV-02 | P2: Validation (date 400) | Design | Pending |
+| SCHED-01 | P1: Daily schedule (day filter) | T20 | Done |
+| SCHED-02 | P1: Daily schedule (local times) | T20 | Done |
+| SCHED-03 | P1: Daily schedule (midnight crossing) | T20 | Done |
+| SCHED-04 | P1: Daily schedule (origin zone day) | T20 | Done |
+| SCHED-05 | P1: Daily schedule (cancelled) | T20 | Done |
+| SCHED-06 | P1: Daily schedule (allocation) | T20 | Done |
+| SCHED-07 | P1: Daily schedule (ordering) | T20 | Done |
+| SCHED-08 | P1: Daily schedule (empty day) | T20 | Done |
+| SCHED-09 | P1: Daily schedule (garage isolation) | T20 | Done |
+| SCHEDV-01 | P2: Validation (garage 404) | T20 | Done |
+| SCHEDV-02 | P2: Validation (date 400) | T20 | Done |
 
-**Coverage:** 11 total, 0 mapped to tasks, 11 unmapped ⚠️
+**Coverage:** 11 total, 11 mapped to tasks, 0 unmapped ✅
 
 ---
 
