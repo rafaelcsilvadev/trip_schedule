@@ -92,6 +92,7 @@ func newMux(pool *pgxpool.Pool, minRest time.Duration) *http.ServeMux {
 	handler.NewAllocate(service.NewAllocate(service.NewPgAllocateStore(pool), minRest)).Register(mux)
 	handler.NewCancel(service.NewCancel(service.NewPgCancelStore(pool))).Register(mux)
 	handler.NewSchedule(service.NewSchedule(repository.NewSchedule(pool))).Register(mux)
+	handler.NewExport(service.NewExport(repository.NewSchedule(pool), time.Now)).Register(mux)
 	return mux
 }
 

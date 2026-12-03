@@ -70,42 +70,63 @@ type Schedule struct{ store ScheduleStore }
 // NewSchedule returns a schedule service backed by store.
 func NewSchedule(store ScheduleStore) *Schedule { return &Schedule{store: store} }
 
-// Daily returns the garage's trips whose departure, in the trip's origin
-// terminal zone, falls on date (YYYY-MM-DD), ordered by departure then external_id.
-func (s *Schedule) Daily(ctx context.Context, garageCode, date string) (ScheduleResult, error) {
+// dayTrip is a schedule row with its terminal zones loaded.
+type dayTrip struct {
+	row       repository.ScheduleRow
+	originLoc *time.Location
+	destLoc   *time.Location
+}
+
+// loadDay returns the garage's trips whose departure, in the trip's origin
+// terminal zone, falls on date (YYYY-MM-DD), ordered by departure then
+// external_id. The daily schedule and the export share it.
+func loadDay(ctx context.Context, store ScheduleStore, garageCode, date string) ([]dayTrip, error) {
 	day, err := parseDate(date)
 	if err != nil {
-		return ScheduleResult{}, err
+		return nil, err
 	}
-	exists, err := s.store.GarageExists(ctx, garageCode)
+	exists, err := store.GarageExists(ctx, garageCode)
 	if err != nil {
-		return ScheduleResult{}, err
+		return nil, err
 	}
 	if !exists {
-		return ScheduleResult{}, apperr.New(apperr.ErrNotFound, "garage_not_found", "garage not found")
+		return nil, apperr.New(apperr.ErrNotFound, "garage_not_found", "garage not found")
 	}
 
 	// Coarse UTC window: every real zone is within a day of UTC. The exact
 	// origin-local day filter below decides membership (AD-003).
-	rows, err := s.store.Window(ctx, garageCode, day.AddDate(0, 0, -1), day.AddDate(0, 0, 2))
+	rows, err := store.Window(ctx, garageCode, day.AddDate(0, 0, -1), day.AddDate(0, 0, 2))
 	if err != nil {
-		return ScheduleResult{}, err
+		return nil, err
 	}
 
-	trips := []ScheduleTrip{}
+	trips := []dayTrip{}
 	for _, row := range rows {
 		originLoc, err := time.LoadLocation(row.OriginTZ)
 		if err != nil {
-			return ScheduleResult{}, fmt.Errorf("load zone %q: %w", row.OriginTZ, err)
+			return nil, fmt.Errorf("load zone %q: %w", row.OriginTZ, err)
 		}
 		destLoc, err := time.LoadLocation(row.DestinationTZ)
 		if err != nil {
-			return ScheduleResult{}, fmt.Errorf("load zone %q: %w", row.DestinationTZ, err)
+			return nil, fmt.Errorf("load zone %q: %w", row.DestinationTZ, err)
 		}
 		if domain.LocalDate(row.Departure, originLoc) != date {
 			continue
 		}
-		trips = append(trips, scheduleTrip(row, originLoc, destLoc))
+		trips = append(trips, dayTrip{row: row, originLoc: originLoc, destLoc: destLoc})
+	}
+	return trips, nil
+}
+
+// Daily returns the garage's trips for date (YYYY-MM-DD), see loadDay.
+func (s *Schedule) Daily(ctx context.Context, garageCode, date string) (ScheduleResult, error) {
+	day, err := loadDay(ctx, s.store, garageCode, date)
+	if err != nil {
+		return ScheduleResult{}, err
+	}
+	trips := make([]ScheduleTrip, 0, len(day))
+	for _, t := range day {
+		trips = append(trips, scheduleTrip(t.row, t.originLoc, t.destLoc))
 	}
 	return ScheduleResult{Garage: garageCode, Date: date, Trips: trips}, nil
 }

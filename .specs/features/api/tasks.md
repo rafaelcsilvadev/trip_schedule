@@ -599,7 +599,7 @@ T22 → T23
 
 ---
 
-### T21: Export service and handler
+### T21: Export service and handler ✅
 
 **What**: Export service and handler.
 **Where**: `internal/service/export.go`
@@ -613,11 +613,11 @@ T22 → T23
 
 **Done when**:
 
-- [ ] `GET /garages/{code}/export` returns text/plain with header, details, footer
-- [ ] Every line is 80 chars and ends with `\n`
-- [ ] Same trips and order as the schedule
-- [ ] Empty day gives header and footer with zero counts
-- [ ] Gate passes
+- [x] `GET /garages/{code}/export` returns text/plain with header, details, footer
+- [x] Every line is 80 chars and ends with `\n`
+- [x] Same trips and order as the schedule
+- [x] Empty day gives header and footer with zero counts
+- [x] Gate passes
 
 **Tests**: integration
 **Gate**: full

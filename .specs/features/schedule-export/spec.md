@@ -98,21 +98,21 @@ A downstream system reads the garage's daily schedule as a fixed-width text file
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| EXPORT-01 | P1: Export (structure) | Design | Pending |
-| EXPORT-02 | P1: Export (80 chars) | Design | Pending |
-| EXPORT-03 | P1: Export (line terminator) | Design | Pending |
-| EXPORT-04 | P1: Export (header layout) | Design | Pending |
-| EXPORT-05 | P1: Export (detail layout) | Design | Pending |
-| EXPORT-06 | P1: Export (footer layout) | Design | Pending |
-| EXPORT-07 | P1: Export (ordering and sequence) | Design | Pending |
-| EXPORT-08 | P1: Export (same trips as schedule) | Design | Pending |
-| EXPORT-09 | P1: Export (no allocation fields) | Design | Pending |
-| EXPORT-10 | P1: Export (status code) | Design | Pending |
-| EXPORT-11 | P1: Export (empty day) | Design | Pending |
-| EXPORTV-01 | P2: Validation (garage 404) | Design | Pending |
-| EXPORTV-02 | P2: Validation (date 400) | Design | Pending |
+| EXPORT-01 | P1: Export (structure) | T21 | Done |
+| EXPORT-02 | P1: Export (80 chars) | T21 | Done |
+| EXPORT-03 | P1: Export (line terminator) | T21 | Done |
+| EXPORT-04 | P1: Export (header layout) | T21 | Done |
+| EXPORT-05 | P1: Export (detail layout) | T21 | Done |
+| EXPORT-06 | P1: Export (footer layout) | T21 | Done |
+| EXPORT-07 | P1: Export (ordering and sequence) | T21 | Done |
+| EXPORT-08 | P1: Export (same trips as schedule) | T21 | Done |
+| EXPORT-09 | P1: Export (no allocation fields) | T21 | Done |
+| EXPORT-10 | P1: Export (status code) | T21 | Done |
+| EXPORT-11 | P1: Export (empty day) | T21 | Done |
+| EXPORTV-01 | P2: Validation (garage 404) | T21 | Done |
+| EXPORTV-02 | P2: Validation (date 400) | T21 | Done |
 
-**Coverage:** 13 total, 0 mapped to tasks, 13 unmapped ⚠️
+**Coverage:** 13 total, 13 mapped to tasks, 0 unmapped ✅
 
 ---
 
