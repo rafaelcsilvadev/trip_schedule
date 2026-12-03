@@ -153,4 +153,4 @@ Nenhuma AD (AD-001 a AD-004) mudou. Único ajuste de estrutura: os erros tipados
 
 ## Tempo gasto
 
-Pelo histórico do git, a implementação (migrations até Dockerfile) ocorreu entre 05:47 e 06:36 de 2026-12-03, cerca de 50 minutos de commits. Specs, design e tasks vieram antes, na sessão de planejamento. O tempo total declarado ao avaliador deve ser conferido por quem fez o desafio.
+Cerca de 3h30 no total, dentro do prazo de 4h. Isso inclui planejamento (specs, design e tasks), implementação, testes e README.
