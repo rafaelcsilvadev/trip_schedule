@@ -392,7 +392,7 @@ T22 → T23
 
 ---
 
-### T13: Sync handler
+### T13: Sync handler ✅
 
 **What**: Sync handler.
 **Where**: `internal/handler/sync.go`
@@ -406,10 +406,10 @@ T22 → T23
 
 **Done when**:
 
-- [ ] `POST /sync/trips` returns 200 with summary and per-item results
-- [ ] 400 for bad JSON, missing, empty or over 1000 trips
-- [ ] Resending the PDF payload twice gives `created` then `unchanged`
-- [ ] Gate passes
+- [x] `POST /sync/trips` returns 200 with summary and per-item results
+- [x] 400 for bad JSON, missing, empty or over 1000 trips
+- [x] Resending the PDF payload twice gives `created` then `unchanged`
+- [x] Gate passes
 
 **Tests**: integration
 **Gate**: full
