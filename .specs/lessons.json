@@ -1,0 +1,153 @@
+{
+  "schema": 1,
+  "promote_threshold": 2,
+  "window_days": 45,
+  "quarantine_threshold": 2,
+  "next_id": 9,
+  "lessons": [
+    {
+      "id": "L-001",
+      "key": "surviving_mutant::seed distinct values for every aggregate counter so a swapped counter changes the asserted output",
+      "text": "Seed distinct values for every aggregate counter so a swapped counter changes the asserted output",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "schedule-export"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "internal/service/export.go:52-57 (mutant E2) (tests)"
+      ],
+      "created": "2026-12-03T09:46:17Z",
+      "last_seen": "2026-12-03T09:46:17Z"
+    },
+    {
+      "id": "L-002",
+      "key": "ac_gap::give each lock its own concurrency test where only that lock serializes the contenders",
+      "text": "Give each lock its own concurrency test where only that lock serializes the contenders",
+      "signal": "ac_gap",
+      "scope": "concurrency",
+      "status": "candidate",
+      "features": [
+        "trip-allocation"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "CONC-02 (no evidence); A4 at internal/repository/allocate.go:64 (concurrency)"
+      ],
+      "created": "2026-12-03T09:46:17Z",
+      "last_seen": "2026-12-03T09:46:17Z"
+    },
+    {
+      "id": "L-003",
+      "key": "ac_gap::assert the error body code and content type not only the http status when the spec names the body",
+      "text": "Assert the error body code and content type, not only the HTTP status, when the spec names the body",
+      "signal": "ac_gap",
+      "scope": "routes",
+      "status": "candidate",
+      "features": [
+        "schedule-export"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "EXPORTV-01/02 tests/api_export_test.go:174,184 (routes)"
+      ],
+      "created": "2026-12-03T09:46:17Z",
+      "last_seen": "2026-12-03T09:46:17Z"
+    },
+    {
+      "id": "L-004",
+      "key": "spec_precision_gap::define the exact response body fields in the spec instead of writing returns the resource",
+      "text": "Define the exact response body fields in the spec instead of writing returns the resource",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "trip-allocation"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ALLOC-01 tests/api_allocate_test.go:117 (spec)"
+      ],
+      "created": "2026-12-03T09:46:17Z",
+      "last_seen": "2026-12-03T09:46:17Z"
+    },
+    {
+      "id": "L-005",
+      "key": "surviving_mutant::test a configurable threshold with a non default value at the rule that enforces it not only at the call that receives it",
+      "text": "Test a configurable threshold with a non-default value at the rule that enforces it, not only at the call that receives it",
+      "signal": "surviving_mutant",
+      "scope": "service",
+      "status": "candidate",
+      "features": [
+        "trip-allocation"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M11 internal/service/allocate.go:85; ALLOC-12 (service)"
+      ],
+      "created": "2026-12-03T10:12:24Z",
+      "last_seen": "2026-12-03T10:12:24Z"
+    },
+    {
+      "id": "L-006",
+      "key": "surviving_mutant::cover the composition root with a test so a configured value cannot be dropped between the loader and the service",
+      "text": "Cover the composition root with a test so a configured value cannot be dropped between the loader and the service",
+      "signal": "surviving_mutant",
+      "scope": "wiring",
+      "status": "candidate",
+      "features": [
+        "trip-allocation"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M12 cmd/api/main.go:92; ALLOC-12 (wiring)"
+      ],
+      "created": "2026-12-03T10:12:24Z",
+      "last_seen": "2026-12-03T10:12:24Z"
+    },
+    {
+      "id": "L-007",
+      "key": "surviving_mutant::assert that unrelated concurrent operations complete while a contended row is held not only that they eventually succeed",
+      "text": "Assert that unrelated concurrent operations complete while a contended row is held, not only that they eventually succeed",
+      "signal": "surviving_mutant",
+      "scope": "concurrency",
+      "status": "candidate",
+      "features": [
+        "trip-allocation"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M15 internal/repository/allocate.go:64; CONC-04 (concurrency)"
+      ],
+      "created": "2026-12-03T10:12:24Z",
+      "last_seen": "2026-12-03T10:12:24Z"
+    },
+    {
+      "id": "L-008",
+      "key": "surviving_mutant::exercise every route through the production route table not only through muxes built inside the tests",
+      "text": "Exercise every route through the production route table, not only through muxes built inside the tests",
+      "signal": "surviving_mutant",
+      "scope": "wiring",
+      "status": "candidate",
+      "features": [
+        "trip-allocation"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M17 internal/app/app.go:23; CANCEL-01 (wiring) (wiring)"
+      ],
+      "created": "2026-12-03T10:29:39Z",
+      "last_seen": "2026-12-03T10:29:39Z"
+    }
+  ]
+}
