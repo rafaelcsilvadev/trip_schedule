@@ -209,7 +209,7 @@ T22 → T23
 
 ---
 
-### T6: Server wiring with migrations
+### T6: Server wiring with migrations ✅
 
 **What**: Server wiring with migrations.
 **Where**: `cmd/api/main.go`
@@ -223,10 +223,10 @@ T22 → T23
 
 **Done when**:
 
-- [ ] Runs embedded migrations on start with retry
-- [ ] Serves the mux on `PORT`
-- [ ] `go build ./...` passes
-- [ ] Gate passes
+- [x] Runs embedded migrations on start with retry
+- [x] Serves the mux on `PORT`
+- [x] `go build ./...` passes
+- [x] Gate passes
 
 **Tests**: none
 **Gate**: build
