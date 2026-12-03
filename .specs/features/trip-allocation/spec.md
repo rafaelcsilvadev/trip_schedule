@@ -58,7 +58,7 @@ Dispatchers assign a driver and a vehicle to each trip, and cancel trips. Assign
 
 **Acceptance Criteria**:
 
-1. WHEN a dispatcher allocates a valid driver and vehicle to a `scheduled` trip with no conflict THEN the system SHALL store the allocation and respond 200 with the trip and its allocation.  <!-- event-driven -->
+1. WHEN a dispatcher allocates a valid driver and vehicle to a `scheduled` trip with no conflict THEN the system SHALL store the allocation and respond 200 with `{id, driver_registration, vehicle_prefix}`.  <!-- event-driven -->
 2. IF the driver has another scheduled trip whose time overlaps the trip THEN the system SHALL respond 409 with reason `driver_overlap` and store nothing.
 3. IF the gap between the driver's other scheduled trip and this trip (either order) is less than the minimum rest THEN the system SHALL respond 409 with reason `driver_rest` and store nothing.
 4. IF the vehicle has another scheduled trip whose time overlaps the trip THEN the system SHALL respond 409 with reason `vehicle_overlap` and store nothing.
@@ -102,7 +102,7 @@ Dispatchers assign a driver and a vehicle to each trip, and cancel trips. Assign
 
 **Acceptance Criteria**:
 
-1. WHEN a dispatcher cancels a `scheduled` trip THEN the system SHALL set its status to `cancelled`, clear its driver and vehicle, and respond 200 with the trip.
+1. WHEN a dispatcher cancels a `scheduled` trip THEN the system SHALL set its status to `cancelled`, clear its driver and vehicle, and respond 200 with `{id, status}`.
 2. WHEN a trip is cancelled THEN the system SHALL keep it queryable in the daily schedule and the export.
 3. WHEN a trip is cancelled THEN the system SHALL allow its former driver and vehicle to be allocated to trips that previously conflicted.
 4. WHEN a trip that is already `cancelled` is cancelled again THEN the system SHALL respond 200 and change nothing.
