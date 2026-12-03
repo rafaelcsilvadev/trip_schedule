@@ -260,3 +260,22 @@ func TestConcSyncAllocateCancelLeavesNoCancelledAllocation(t *testing.T) {
 		wantAllocation(t, pool, id, "", "")
 	}
 }
+
+// CONC-04: allocations on disjoint trips, drivers and vehicles never block or reject each other.
+// Every trip overlaps in time, so only a lock shared between unrelated rows could fail a request.
+func TestConcDisjointTriplesAllSucceed(t *testing.T) {
+	srv, pool := newConcurrencyServer(t)
+	drivers := []string{"12345", "12346", "12347", "12348"}
+	vehicles := []string{"40512", "40513", "40514", "40515"}
+	fns := make([]func() (int, error), len(drivers))
+	for i := range drivers {
+		id := insertTrip(t, pool, fmt.Sprintf("D-%d", i), "scheduled", allocBase, allocBase.Add(2*time.Hour), nil, nil)
+		fns[i] = allocCall(srv, id, drivers[i], vehicles[i])
+	}
+
+	for i, o := range race(fns...) {
+		if o.err != nil || o.status != http.StatusOK {
+			t.Fatalf("request %d: status %d err %v, want 200", i, o.status, o.err)
+		}
+	}
+}

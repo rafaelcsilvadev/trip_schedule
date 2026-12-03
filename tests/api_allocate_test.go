@@ -314,3 +314,63 @@ func TestAPIAllocateTripID(t *testing.T) {
 		t.Fatalf("unknown id status = %d, want 404: %s", status, raw)
 	}
 }
+
+// syncLocalTrip posts one trip with local wall-clock times and returns its stored id.
+func syncLocalTrip(t *testing.T, srv *httptest.Server, pool *pgxpool.Pool, ext, origin, dest, dep, arr string) string {
+	t.Helper()
+	body := `{"trips":[{"external_id":"` + ext + `","garage_code":"GAR01","line_code":"L1020",` +
+		`"origin":"` + origin + `","destination":"` + dest + `","departure":"` + dep + `","arrival":"` + arr + `",` +
+		`"status":"scheduled","updated_at":"2026-03-01T00:00:00Z"}]}`
+	resp, err := http.Post(srv.URL+"/sync/trips", "application/json", strings.NewReader(body))
+	if err != nil {
+		t.Fatalf("sync %s: %v", ext, err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("sync %s: status %d, want 200", ext, resp.StatusCode)
+	}
+	var id string
+	if err := pool.QueryRow(context.Background(), "SELECT id FROM trips WHERE external_id = $1", ext).Scan(&id); err != nil {
+		t.Fatalf("find %s: %v", ext, err)
+	}
+	return id
+}
+
+// ALLOC-11: the rest gap is measured between UTC instants, so each trip's local times are
+// converted with its own terminal zone (CBA is UTC-4, GYN is UTC-3 in March).
+func TestAPIAllocateRestUsesUTCAcrossZones(t *testing.T) {
+	cases := []struct {
+		name       string
+		origin     string // second trip: GYN to CBA (Independent Test) or CBA to GYN
+		dest       string
+		departure  string // local time at the second trip's origin
+		wantStatus int
+	}{
+		// A arrives 10:00 GYN = 13:00Z. 17:59 GYN = 20:59Z, a 7h59 gap.
+		{"GYN origin 7h59", "GYN", "CBA", "2026-03-10T17:59:00", http.StatusConflict},
+		{"GYN origin 8h00", "GYN", "CBA", "2026-03-10T18:00:00", http.StatusOK},
+		// 16:59 CBA = 20:59Z, a 7h59 gap. Naive local clocks would see 6h59 and 7h00.
+		{"CBA origin 7h59", "CBA", "GYN", "2026-03-10T16:59:00", http.StatusConflict},
+		{"CBA origin 8h00", "CBA", "GYN", "2026-03-10T17:00:00", http.StatusOK},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			srv, pool := newConcurrencyServer(t)
+			a := syncLocalTrip(t, srv, pool, "Z-A", "CBA", "GYN", "2026-03-10T06:00:00", "2026-03-10T10:00:00")
+			b := syncLocalTrip(t, srv, pool, "Z-B", c.origin, c.dest, c.departure, "2026-03-10T23:00:00")
+
+			if status, raw := postAllocate(t, srv, a, pairBody("12345", "40512")); status != http.StatusOK {
+				t.Fatalf("allocate A: status %d, want 200: %s", status, raw)
+			}
+			status, raw := postAllocate(t, srv, b, pairBody("12345", "40513"))
+			if status != c.wantStatus {
+				t.Fatalf("allocate B: status %d, want %d: %s", status, c.wantStatus, raw)
+			}
+			if status == http.StatusConflict {
+				if got := decodeAllocError(t, raw).Error.Conflicts; len(got) != 1 || got[0].Reason != "driver_rest" {
+					t.Fatalf("conflicts = %+v, want one driver_rest", got)
+				}
+			}
+		})
+	}
+}
