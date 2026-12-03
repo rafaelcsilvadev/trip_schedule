@@ -184,7 +184,7 @@ T22 → T23
 
 ---
 
-### T5: Error type and JSON error writer
+### T5: Error type and JSON error writer ✅
 
 **What**: Error type and JSON error writer.
 **Where**: `internal/handler/errors.go`
@@ -198,9 +198,9 @@ T22 → T23
 
 **Done when**:
 
-- [ ] Maps `ErrBadRequest`, `ErrNotFound`, `ErrUnprocessable`, `ConflictError` to 400, 404, 422, 409
-- [ ] Unknown error becomes 500 `internal error` without detail
-- [ ] Gate passes
+- [x] Maps `ErrBadRequest`, `ErrNotFound`, `ErrUnprocessable`, `ConflictError` to 400, 404, 422, 409
+- [x] Unknown error becomes 500 `internal error` without detail
+- [x] Gate passes
 
 **Tests**: unit
 **Gate**: quick
