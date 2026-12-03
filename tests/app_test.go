@@ -3,6 +3,7 @@ package tests
 import (
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -29,18 +30,44 @@ func TestAppMuxAppliesConfiguredMinRest(t *testing.T) {
 	wantAllocation(t, pool, id, "", "")
 }
 
-// The health route stays on the shared table.
-func TestAppMuxServesHealthz(t *testing.T) {
+// Every production route is registered: a missing one answers 404 from the default mux.
+// Each case sends a request the handler accepts, so 200 proves the handler ran.
+func TestAppMuxRegistersEveryRoute(t *testing.T) {
 	pool := newPool(t)
 	srv := httptest.NewServer(app.NewMux(pool, 8*time.Hour))
 	t.Cleanup(srv.Close)
+	id := insertTrip(t, pool, "R-1", "scheduled", allocBase, allocBase.Add(2*time.Hour), nil, nil)
 
-	resp, err := http.Get(srv.URL + "/healthz")
-	if err != nil {
-		t.Fatalf("get: %v", err)
+	syncBody := `{"trips":[{"external_id":"R-SYNC","garage_code":"GAR01","line_code":"L1020",` +
+		`"origin":"BSB","destination":"GYN","departure":"2026-03-10T08:00:00","arrival":"2026-03-10T10:00:00",` +
+		`"status":"scheduled","updated_at":"2026-03-01T00:00:00Z"}]}`
+	cases := []struct {
+		name, method, path, body string
+	}{
+		{"sync", http.MethodPost, "/sync/trips", syncBody},
+		{"allocate", http.MethodPost, "/trips/" + id + "/allocate", pairBody("12345", "40512")},
+		{"cancel", http.MethodPost, "/trips/" + id + "/cancel", ""},
+		{"daily schedule", http.MethodGet, "/garages/GAR01/daily-schedule?date=2026-03-10", ""},
+		{"export", http.MethodGet, "/garages/GAR01/export?date=2026-03-10", ""},
+		{"healthz", http.MethodGet, "/healthz", ""},
 	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		t.Fatalf("status = %d, want 200", resp.StatusCode)
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			req, err := http.NewRequest(c.method, srv.URL+c.path, strings.NewReader(c.body))
+			if err != nil {
+				t.Fatalf("request: %v", err)
+			}
+			if c.body != "" {
+				req.Header.Set("Content-Type", "application/json")
+			}
+			resp, err := http.DefaultClient.Do(req)
+			if err != nil {
+				t.Fatalf("do: %v", err)
+			}
+			resp.Body.Close()
+			if resp.StatusCode != http.StatusOK {
+				t.Fatalf("%s %s: status %d, want 200", c.method, c.path, resp.StatusCode)
+			}
+		})
 	}
 }
